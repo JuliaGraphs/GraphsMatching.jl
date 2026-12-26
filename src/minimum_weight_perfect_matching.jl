@@ -18,12 +18,16 @@ not for the default `LEMONMWPMAlgorithm`).
 
 When the weights are non-integer types, the keyword argument `tmaxscale` can be used to
 scale the weights to integer values.
-In case of error try to change `tmaxscale` (default is `tmaxscale=10`).
 The scaling is as follows:
 ```
 tmax = typemax(Int32) / tmaxscale
 weight = round(Int32, (weight-minimum_weight) / max(maximum_weight-minimum_weight, 1) * tmax)
 ```
+The default is `tmaxscale = max(10, 2 * nv(g))`, see [`default_tmaxscale`](@ref GraphsMatching.default_tmaxscale).
+The integer weights are solved with 32-bit integer arithmetic (C++ `int` in LEMON),
+whose intermediate values grow with the number of vertices; a `tmaxscale` that is too small
+can overflow and silently return a non-optimal matching.
+A larger `tmaxscale` makes overflow less likely, at the cost of a coarser rounding of the weights.
 
 The returned object is of type [`MatchingResult`](@ref).
 
@@ -39,6 +43,14 @@ Abstract type that allows users to pass in their preferred algorithm
 See also: [`minimum_weight_perfect_matching`](@ref), [`BlossomVAlgorithm`](@ref)
 """
 abstract type AbstractMinimumWeightPerfectMatchingAlgorithm end
+
+"""
+    default_tmaxscale(g)
+
+Default `tmaxscale` used by [`minimum_weight_perfect_matching`](@ref) to round
+non-integer weights to `Int32` values in `[0, typemax(Int32) / tmaxscale]`.
+"""
+default_tmaxscale(g) = max(10.0, 2.0 * nv(g))
 
 """
     BlossomVAlgorithm()
@@ -89,14 +101,13 @@ function minimum_weight_perfect_matching(
 end
 
 function minimum_weight_perfect_matching(
-    g::Graph, w::Dict{E,U}, algorithm::AbstractMinimumWeightPerfectMatchingAlgorithm=LEMONMWPMAlgorithm(); tmaxscale=10.0
+    g::Graph, w::Dict{E,U}, algorithm::AbstractMinimumWeightPerfectMatchingAlgorithm=LEMONMWPMAlgorithm(); tmaxscale=default_tmaxscale(g)
 ) where {U<:AbstractFloat,E<:Edge}
     wnew = Dict{E,Int32}()
     cmax = maximum(values(w))
     cmin = minimum(values(w))
 
-    tmax = typemax(Int32) / tmaxscale # /10 is kinda arbitrary,
-    # hopefully high enough to not occur in overflow problems
+    tmax = typemax(Int32) / tmaxscale
     for (e, c) in w
         wnew[e] = round(Int32, (c - cmin) / max(cmax - cmin, 1) * tmax)
     end

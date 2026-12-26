@@ -356,4 +356,41 @@ end
 
         end
     end
+
+    @testset "minimum_weight_perfect_matching: no Int32 overflow with float weights" begin
+        # Frank-Wolfe gradient on the edges of K_8 for which the former default
+        # tmaxscale = 10 overflows in LEMON and returns a perfect matching of weight
+        # 2 * -20.6159 instead of the optimum 2 * -161.1744 on the doubled graph below.
+        grad = [
+            -0.81586526870523812, 0.59868243871824234, -2.1064414364373079, -140.47263518106593,
+            13.847646337584592, -7.288208313285395, 6.5515409124104735, 5.7996105505571904,
+            0.0007487503007723717, -149.0390666228468, 5.284543680936622, -12.05918420184662,
+            -13.327728001141622, 0.81173045870491478, -136.82154174036805, 14.775898588674863,
+            1.2042912972901831, -1.1924123360013255, -140.55128885668273, 13.780365435408385,
+            -6.6242613848257861, -4.8471616188244298, -134.66177006775433, -144.92326444235005,
+            -142.26613841802828, 2.8422496065900305, 9.0107773912752691, -4.1624910284026555,
+        ]
+        # maximum weight matching of K_8 as a perfect matching of two copies of K_8,
+        # each vertex i linked to its copy i + 8 with weight 0
+        n = 8
+        k8 = complete_graph(n)
+        g = Graph(2n)
+        w = Dict{Edge{Int},Float64}()
+        for (i, e) in enumerate(edges(k8))
+            add_edge!(g, src(e), dst(e))
+            add_edge!(g, src(e) + n, dst(e) + n)
+            w[Edge(src(e), dst(e))] = grad[i]
+            w[Edge(src(e) + n, dst(e) + n)] = grad[i]
+        end
+        for i in 1:n
+            add_edge!(g, i, i + n)
+            w[Edge(i, i + n)] = 0.0
+        end
+        @test GraphsMatching.default_tmaxscale(g) == 32
+        match = minimum_weight_perfect_matching(g, w)
+        @test match.weight ≈ 2 * -161.17443655495663
+        @test all(match.mate[match.mate[i]] == i for i in 1:2n)
+        # the former default still overflows
+        @test minimum_weight_perfect_matching(g, w; tmaxscale=10).weight > match.weight + 1
+    end
 end
