@@ -358,7 +358,7 @@ end
     end
 
     @testset "minimum_weight_perfect_matching: no Int32 overflow with float weights" begin
-        # Frank-Wolfe gradient on the edges of K_8 for which the former default
+        # Example linear objectivr on the edges of K_8 for which
         # tmaxscale = 10 overflows in LEMON and returns a perfect matching of weight
         # 2 * -20.6159 instead of the optimum 2 * -161.1744 on the doubled graph below.
         grad = [
