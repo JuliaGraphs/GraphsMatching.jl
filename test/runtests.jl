@@ -357,6 +357,21 @@ end
         end
     end
 
+    @testset "minimum_weight_perfect_matching: excluded edges" begin
+        # Omitting (1, 6) leaves a path with exactly one perfect matching.
+        g = cycle_graph(6)
+        w = Dict(Edge(i, i + 1) => c for (i, c) in enumerate([0.1, 0.0, 0.9, 0.0, 1.0]))
+        match = minimum_weight_perfect_matching(g, w)
+        @test match.mate == [2, 1, 4, 3, 6, 5]
+        @test match.weight == 2.0
+
+        # A cutoff can exclude the same edge or leave vertex 6 isolated.
+        w[Edge(1, 6)] = 2.0
+        @test minimum_weight_perfect_matching(g, w, 1.0).mate == match.mate
+        @test_throws ArgumentError minimum_weight_perfect_matching(g, w, 0.9)
+        @test_throws ArgumentError minimum_weight_perfect_matching(g, w, -1.0)
+    end
+
     @testset "minimum_weight_perfect_matching: binary weights" begin
         w = Dict(Edge(i, j) => 1.0 for (i, j) in [(1, 2), (3, 4), (3, 9), (5, 6), (7, 8), (11, 12)])
         for (i, j) in [(1, 3), (2, 5), (4, 9), (6, 11), (7, 9), (7, 10), (8, 10), (9, 10)]
