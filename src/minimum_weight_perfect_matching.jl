@@ -121,21 +121,6 @@ function minimum_weight_perfect_matching(
 end
 
 function minimum_weight_perfect_matching(g::Graph, w::Dict{E,U}, ::LEMONMWPMAlgorithm) where {U<:Integer,E<:Edge}
-    Lib = LEMONGraphs.Lib
-    graph = Lib.ListGraph()
-    nodes = [Lib.addNode(graph) for _ in vertices(g)]
-    weights = Lib.ListGraphEdgeMap{Cint}(graph)
-    for e in edges(g)
-        haskey(w, e) || continue
-        edge = Lib.addEdge(graph, nodes[src(e)], nodes[dst(e)])
-        Lib.set(weights, edge, -w[e])
-    end
-
-    # The solver borrows the graph and weights. Only read mates after a successful run.
-    GC.@preserve graph weights begin
-        solver = Lib.MaxWeightedPerfectMatchingListGraphInt(graph, weights)
-        Lib.run(solver) || throw(ArgumentError("No perfect matching exists for the eligible edges"))
-        mate = [Lib.id(Lib.mate(solver, node)) + 1 for node in nodes]
-        return MatchingResult(-Lib.matchingWeight(solver), mate)
-    end
+    weight, mate = LEMONGraphs.minweightedperfectmatching(g, w)
+    return MatchingResult(weight, mate)
 end
