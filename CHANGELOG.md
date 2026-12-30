@@ -1,6 +1,6 @@
 # News
 
-## Unreleased
+## 0.2.3 - 2026-12-29
 
 - Fix incorrect LEMON matchings caused by integer overflow or excluded edges.
 - Fix `maximum_weight_matching_reduction` for graphs with unmatched vertices.
