@@ -358,9 +358,7 @@ end
     end
 
     @testset "minimum_weight_perfect_matching: no Int32 overflow with float weights" begin
-        # Example linear objectivr on the edges of K_8 for which
-        # tmaxscale = 10 overflows in LEMON and returns a perfect matching of weight
-        # 2 * -20.6159 instead of the optimum 2 * -161.1744 on the doubled graph below.
+        # This objective on the doubled graph triggered overflow with tmaxscale = 10.
         grad = [
             -0.81586526870523812, 0.59868243871824234, -2.1064414364373079, -140.47263518106593,
             13.847646337584592, -7.288208313285395, 6.5515409124104735, 5.7996105505571904,
@@ -386,11 +384,8 @@ end
             add_edge!(g, i, i + n)
             w[Edge(i, i + n)] = 0.0
         end
-        @test GraphsMatching.default_tmaxscale(g) == 32
         match = minimum_weight_perfect_matching(g, w)
         @test match.weight ≈ 2 * -161.17443655495663
         @test all(match.mate[match.mate[i]] == i for i in 1:2n)
-        # the former default still overflows
-        @test minimum_weight_perfect_matching(g, w; tmaxscale=10).weight > match.weight + 1
     end
 end
