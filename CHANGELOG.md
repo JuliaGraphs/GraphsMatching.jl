@@ -1,5 +1,10 @@
 # News
 
+## Unreleased
+
+- Fix incorrect LEMON matchings caused by integer overflow or excluded edges.
+- Fix `maximum_weight_matching_reduction` for graphs with unmatched vertices.
+
 ## 0.2.2 - 2026-09-12
 
 - Require LEMONGraphs 0.1.2 to fix perfect matching with current LEMON binaries.
