@@ -120,7 +120,7 @@ function maximum_weight_matching_reduction(
         weights[Edge(dst(edge) + l, src(edge) + l)] = -w[src(edge), dst(edge)]
     end
     for i = 1:l
-        add_edge!(g, i, i + l)
+        add_edge!(h, i, i + l)
         weights[Edge(i, i + l)] = 0
     end
 

@@ -5,25 +5,23 @@
     minimum_weight_perfect_matching(g, w::Dict{Edge,Real}, cutoff, algorithm::AbstractMinimumWeightPerfectMatchingAlgorithm; tmaxscale)
 
 Given a graph `g` and an edgemap `w` containing weights associated to edges,
-returns a matching with the mimimum total weight among the ones containing
+returns a matching with the minimum total weight among the ones containing
 exactly `nv(g)/2` edges.
 
-Edges in `g` not present in `w` will not be considered for the matching.
-
-You can use the `algorithm` argument to specify the algorithm to use.
-
-A `cutoff` argument can be given, to reduce the computational time by
-excluding edges with weights higher than the cutoff (effective only for some algorithms,
-not for the default `LEMONMWPMAlgorithm`).
+Only edges with a weight in `w` are eligible. An optional `cutoff` excludes edges
+with weights above it. The default [`LEMONMWPMAlgorithm`](@ref) throws an
+`ArgumentError` if the eligible edges admit no perfect matching.
 
 When the weights are non-integer types, the keyword argument `tmaxscale` can be used to
 scale the weights to integer values.
-In case of error try to change `tmaxscale` (default is `tmaxscale=10`).
 The scaling is as follows:
 ```
-tmax = typemax(Int32) / tmaxscale
+tmax = floor(typemax(Int32) / tmaxscale)
 weight = round(Int32, (weight-minimum_weight) / max(maximum_weight-minimum_weight, 1) * tmax)
 ```
+The default is [`default_tmaxscale(g)`](@ref GraphsMatching.default_tmaxscale).
+LEMON uses 32-bit integer arithmetic. A smaller `tmaxscale` gives finer rounding
+but can cause overflow and silently return a non-optimal matching.
 
 The returned object is of type [`MatchingResult`](@ref).
 
@@ -39,6 +37,17 @@ Abstract type that allows users to pass in their preferred algorithm
 See also: [`minimum_weight_perfect_matching`](@ref), [`BlossomVAlgorithm`](@ref)
 """
 abstract type AbstractMinimumWeightPerfectMatchingAlgorithm end
+
+# LEMON computes reduced costs as p[u] + p[v] - 4w. Allow 4n weight units
+# per node potential, including deferred updates, and 4 for the edge.
+"""
+    default_tmaxscale(g)
+
+Return `8 * nv(g) + 4`. This limits the scaled weights in
+[`minimum_weight_perfect_matching`](@ref) to leave room for LEMON's intermediate
+values, which grow with the number of vertices.
+"""
+default_tmaxscale(g) = 8.0 * nv(g) + 4
 
 """
     BlossomVAlgorithm()
@@ -89,14 +98,14 @@ function minimum_weight_perfect_matching(
 end
 
 function minimum_weight_perfect_matching(
-    g::Graph, w::Dict{E,U}, algorithm::AbstractMinimumWeightPerfectMatchingAlgorithm=LEMONMWPMAlgorithm(); tmaxscale=10.0
+    g::Graph, w::Dict{E,U}, algorithm::AbstractMinimumWeightPerfectMatchingAlgorithm=LEMONMWPMAlgorithm(); tmaxscale=default_tmaxscale(g)
 ) where {U<:AbstractFloat,E<:Edge}
+    isempty(w) && throw(ArgumentError("No eligible edges for a perfect matching"))
     wnew = Dict{E,Int32}()
     cmax = maximum(values(w))
     cmin = minimum(values(w))
 
-    tmax = typemax(Int32) / tmaxscale # /10 is kinda arbitrary,
-    # hopefully high enough to not occur in overflow problems
+    tmax = floor(typemax(Int32) / tmaxscale)
     for (e, c) in w
         wnew[e] = round(Int32, (c - cmin) / max(cmax - cmin, 1) * tmax)
     end
@@ -105,15 +114,13 @@ function minimum_weight_perfect_matching(
     for i in 1:nv(g)
         j = match.mate[i]
         if j > i
-            weight += get(w, E(i, j), zero(U))
+            weight += w[E(i, j)]
         end
     end
     return MatchingResult(weight, match.mate)
 end
 
 function minimum_weight_perfect_matching(g::Graph, w::Dict{E,U}, ::LEMONMWPMAlgorithm) where {U<:Integer,E<:Edge}
-    max = 2*abs(maximum(values(w)))
-    weights = [-get(w, e, max) for e in edges(g)]
-    totweight, mate = LEMONGraphs.maxweightedperfectmatching(g, weights)
-    return MatchingResult(-totweight, mate)
+    weight, mate = LEMONGraphs.minweightedperfectmatching(g, w)
+    return MatchingResult(weight, mate)
 end
