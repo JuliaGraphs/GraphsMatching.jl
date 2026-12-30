@@ -14,6 +14,10 @@ end
 @testset "GraphsMatching" begin
 
     @testset "maximum_weight_matching_reduction" begin
+        # Vertex 3 must be paired with its copy in the doubled graph.
+        w = [0.0 3 0; 3 0 1; 0 1 0]
+        @test maximum_weight_matching_reduction(path_graph(3), w) == [Edge(1, 2), Edge(2, 1)]
+
         N = Int(1e2)
         g = complete_graph(N)
         for i = 1:10
