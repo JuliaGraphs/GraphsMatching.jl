@@ -357,6 +357,18 @@ end
         end
     end
 
+    @testset "minimum_weight_perfect_matching: binary weights" begin
+        w = Dict(Edge(i, j) => 1.0 for (i, j) in [(1, 2), (3, 4), (3, 9), (5, 6), (7, 8), (11, 12)])
+        for (i, j) in [(1, 3), (2, 5), (4, 9), (6, 11), (7, 9), (7, 10), (8, 10), (9, 10)]
+            w[Edge(i, j)] = 0.0
+        end
+        g = Graph(collect(keys(w)))
+
+        # Both perfect matchings share four unit edges. Matching 7 with 9
+        # and 8 with 10 costs zero for the remaining vertices.
+        @test minimum_weight_perfect_matching(g, w).weight == 4.0
+    end
+
     @testset "minimum_weight_perfect_matching: no Int32 overflow with float weights" begin
         # This objective on the doubled graph triggered overflow with tmaxscale = 10.
         grad = [

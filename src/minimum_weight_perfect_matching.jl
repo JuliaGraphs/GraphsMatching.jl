@@ -20,14 +20,12 @@ When the weights are non-integer types, the keyword argument `tmaxscale` can be 
 scale the weights to integer values.
 The scaling is as follows:
 ```
-tmax = typemax(Int32) / tmaxscale
+tmax = floor(typemax(Int32) / tmaxscale)
 weight = round(Int32, (weight-minimum_weight) / max(maximum_weight-minimum_weight, 1) * tmax)
 ```
-The default is `tmaxscale = max(10, 2 * nv(g))`, see [`default_tmaxscale`](@ref GraphsMatching.default_tmaxscale).
-The integer weights are solved with 32-bit integer arithmetic (C++ `int` in LEMON),
-whose intermediate values grow with the number of vertices; a `tmaxscale` that is too small
-can overflow and silently return a non-optimal matching.
-A larger `tmaxscale` makes overflow less likely, at the cost of a coarser rounding of the weights.
+The default is [`default_tmaxscale(g)`](@ref GraphsMatching.default_tmaxscale).
+LEMON uses 32-bit integer arithmetic. A smaller `tmaxscale` gives finer rounding
+but can cause overflow and silently return a non-optimal matching.
 
 The returned object is of type [`MatchingResult`](@ref).
 
@@ -44,13 +42,16 @@ See also: [`minimum_weight_perfect_matching`](@ref), [`BlossomVAlgorithm`](@ref)
 """
 abstract type AbstractMinimumWeightPerfectMatchingAlgorithm end
 
+# LEMON computes reduced costs as p[u] + p[v] - 4w. Allow 4n weight units
+# per node potential, including deferred updates, and 4 for the edge.
 """
     default_tmaxscale(g)
 
-Default `tmaxscale` used by [`minimum_weight_perfect_matching`](@ref) to round
-non-integer weights to `Int32` values in `[0, typemax(Int32) / tmaxscale]`.
+Return `8 * nv(g) + 4`. This limits the scaled weights in
+[`minimum_weight_perfect_matching`](@ref) to leave room for LEMON's intermediate
+values, which grow with the number of vertices.
 """
-default_tmaxscale(g) = max(10.0, 2.0 * nv(g))
+default_tmaxscale(g) = 8.0 * nv(g) + 4
 
 """
     BlossomVAlgorithm()
@@ -107,7 +108,7 @@ function minimum_weight_perfect_matching(
     cmax = maximum(values(w))
     cmin = minimum(values(w))
 
-    tmax = typemax(Int32) / tmaxscale
+    tmax = floor(typemax(Int32) / tmaxscale)
     for (e, c) in w
         wnew[e] = round(Int32, (c - cmin) / max(cmax - cmin, 1) * tmax)
     end
