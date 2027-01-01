@@ -80,13 +80,14 @@ See also: [`minimum_weight_perfect_matching`](@ref), [`BlossomVAlgorithm`](@ref)
 struct LEMONMWPMAlgorithm <: AbstractMinimumWeightPerfectMatchingAlgorithm end
 
 function minimum_weight_perfect_matching(
-    g::Graph, w::Dict{E,U}
+    g::Graph, w::Dict{E,U},
 ) where {U<:Integer,E<:Edge}
     return minimum_weight_perfect_matching(g, w, LEMONMWPMAlgorithm())
 end
 
 function minimum_weight_perfect_matching(
-    g::Graph, w::Dict{E,U}, cutoff::Real, algorithm::AbstractMinimumWeightPerfectMatchingAlgorithm=LEMONMWPMAlgorithm(); kws...
+    g::Graph, w::Dict{E,U}, cutoff::Real,
+    algorithm::AbstractMinimumWeightPerfectMatchingAlgorithm = LEMONMWPMAlgorithm(); kws...,
 ) where {U<:Real,E<:Edge}
     wnew = Dict{E,U}()
     for (e, c) in w
@@ -98,7 +99,8 @@ function minimum_weight_perfect_matching(
 end
 
 function minimum_weight_perfect_matching(
-    g::Graph, w::Dict{E,U}, algorithm::AbstractMinimumWeightPerfectMatchingAlgorithm=LEMONMWPMAlgorithm(); tmaxscale=default_tmaxscale(g)
+    g::Graph, w::Dict{E,U}, algorithm::AbstractMinimumWeightPerfectMatchingAlgorithm = LEMONMWPMAlgorithm();
+    tmaxscale = default_tmaxscale(g),
 ) where {U<:AbstractFloat,E<:Edge}
     isempty(w) && throw(ArgumentError("No eligible edges for a perfect matching"))
     wnew = Dict{E,Int32}()
@@ -111,7 +113,7 @@ function minimum_weight_perfect_matching(
     end
     match = minimum_weight_perfect_matching(g, wnew, algorithm)
     weight = zero(U)
-    for i in 1:nv(g)
+    for i = 1:nv(g)
         j = match.mate[i]
         if j > i
             weight += w[E(i, j)]

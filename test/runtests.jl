@@ -275,88 +275,88 @@ end
         end
         for algorithm in algos
 
-        w = Dict(Edge(1, 2) => 500)
-        g = Graph(2)
-        add_edge!(g, 1, 2)
-        match = minimum_weight_perfect_matching(g, w, algorithm)
-        @test match.mate[1] == 2
+            w = Dict(Edge(1, 2) => 500)
+            g = Graph(2)
+            add_edge!(g, 1, 2)
+            match = minimum_weight_perfect_matching(g, w, algorithm)
+            @test match.mate[1] == 2
 
 
-        w = Dict(
-            Edge(1, 2) => 500,
-            Edge(1, 3) => 600,
-            Edge(2, 3) => 700,
-            Edge(3, 4) => 100,
-            Edge(2, 4) => 1000,
-        )
+            w = Dict(
+                Edge(1, 2) => 500,
+                Edge(1, 3) => 600,
+                Edge(2, 3) => 700,
+                Edge(3, 4) => 100,
+                Edge(2, 4) => 1000,
+            )
 
-        g = complete_graph(4)
-        match = minimum_weight_perfect_matching(g, w, algorithm)
-        @test match.mate[1] == 2
-        @test match.mate[2] == 1
-        @test match.mate[3] == 4
-        @test match.mate[4] == 3
-        @test match.weight ≈ 600
+            g = complete_graph(4)
+            match = minimum_weight_perfect_matching(g, w, algorithm)
+            @test match.mate[1] == 2
+            @test match.mate[2] == 1
+            @test match.mate[3] == 4
+            @test match.mate[4] == 3
+            @test match.weight ≈ 600
 
-        w = Dict(
-            Edge(1, 2) => 500,
-            Edge(1, 3) => 400,
-            Edge(2, 3) => 300,
-            Edge(3, 4) => 1000,
-            Edge(2, 4) => 1000,
-        )
-        g = complete_graph(4)
-        match = minimum_weight_perfect_matching(g, w, algorithm)
-        @test match.mate[1] == 3
-        @test match.mate[2] == 4
-        @test match.mate[3] == 1
-        @test match.mate[4] == 2
-        @test match.weight ≈ 1400
+            w = Dict(
+                Edge(1, 2) => 500,
+                Edge(1, 3) => 400,
+                Edge(2, 3) => 300,
+                Edge(3, 4) => 1000,
+                Edge(2, 4) => 1000,
+            )
+            g = complete_graph(4)
+            match = minimum_weight_perfect_matching(g, w, algorithm)
+            @test match.mate[1] == 3
+            @test match.mate[2] == 4
+            @test match.mate[3] == 1
+            @test match.mate[4] == 2
+            @test match.weight ≈ 1400
 
-        g = complete_bipartite_graph(2, 2)
-        w = Dict{Edge,Float64}()
-        w[Edge(1, 3)] = -10
-        w[Edge(1, 4)] = -0.5
-        w[Edge(2, 3)] = -11
-        w[Edge(2, 4)] = -1
+            g = complete_bipartite_graph(2, 2)
+            w = Dict{Edge,Float64}()
+            w[Edge(1, 3)] = -10
+            w[Edge(1, 4)] = -0.5
+            w[Edge(2, 3)] = -11
+            w[Edge(2, 4)] = -1
 
-        match = minimum_weight_perfect_matching(g, w, algorithm)
-        @test match.mate[1] == 4
-        @test match.mate[4] == 1
-        @test match.mate[2] == 3
-        @test match.mate[3] == 2
-        @test match.weight ≈ -11.5
+            match = minimum_weight_perfect_matching(g, w, algorithm)
+            @test match.mate[1] == 4
+            @test match.mate[4] == 1
+            @test match.mate[2] == 3
+            @test match.mate[3] == 2
+            @test match.weight ≈ -11.5
 
 
-        g = complete_graph(4)
-        w = Dict{Edge,Float64}()
-        w[Edge(1, 3)] = 10
-        w[Edge(1, 4)] = 0.5
-        w[Edge(2, 3)] = 11
-        w[Edge(2, 4)] = 2
-        w[Edge(1, 2)] = 100
+            g = complete_graph(4)
+            w = Dict{Edge,Float64}()
+            w[Edge(1, 3)] = 10
+            w[Edge(1, 4)] = 0.5
+            w[Edge(2, 3)] = 11
+            w[Edge(2, 4)] = 2
+            w[Edge(1, 2)] = 100
 
-        match = minimum_weight_perfect_matching(g, w, 50, algorithm)
-        @test match.mate[1] == 4
-        @test match.mate[4] == 1
-        @test match.mate[2] == 3
-        @test match.mate[3] == 2
-        @test match.weight ≈ 11.5
+            match = minimum_weight_perfect_matching(g, w, 50, algorithm)
+            @test match.mate[1] == 4
+            @test match.mate[4] == 1
+            @test match.mate[2] == 3
+            @test match.mate[3] == 2
+            @test match.weight ≈ 11.5
 
-        # Issue #5
-        g = Graph(Graph([Edge(1, 2), Edge(2, 3), Edge(4, 1)]))
-        w = Dict(Edge(1, 2) => 2.0, Edge(2, 3) => 2.0, Edge(1, 4) => 2.0)
-        match = minimum_weight_perfect_matching(g, w)
-        @test match.mate == [4, 3, 2, 1]
-        @test match.weight == 4.0
+            # Issue #5
+            g = Graph(Graph([Edge(1, 2), Edge(2, 3), Edge(4, 1)]))
+            w = Dict(Edge(1, 2) => 2.0, Edge(2, 3) => 2.0, Edge(1, 4) => 2.0)
+            match = minimum_weight_perfect_matching(g, w)
+            @test match.mate == [4, 3, 2, 1]
+            @test match.weight == 4.0
 
-        g = Graph([Edge(1, 2)])
-        wFloat = Dict(Edge(1, 2) => 2.0)
-        wInt = Dict(Edge(1, 2) => 2)
-        matchFloat = minimum_weight_perfect_matching(g, wFloat, algorithm)
-        matchInt = minimum_weight_perfect_matching(g, wInt, algorithm)
-        @test matchFloat.mate == matchInt.mate
-        @test matchFloat.weight == matchInt.weight
+            g = Graph([Edge(1, 2)])
+            wFloat = Dict(Edge(1, 2) => 2.0)
+            wInt = Dict(Edge(1, 2) => 2)
+            matchFloat = minimum_weight_perfect_matching(g, wFloat, algorithm)
+            matchInt = minimum_weight_perfect_matching(g, wInt, algorithm)
+            @test matchFloat.mate == matchInt.mate
+            @test matchFloat.weight == matchInt.weight
 
         end
     end
@@ -411,12 +411,12 @@ end
             w[Edge(src(e), dst(e))] = grad[i]
             w[Edge(src(e) + n, dst(e) + n)] = grad[i]
         end
-        for i in 1:n
+        for i = 1:n
             add_edge!(g, i, i + n)
             w[Edge(i, i + n)] = 0.0
         end
         match = minimum_weight_perfect_matching(g, w)
         @test match.weight ≈ 2 * -161.17443655495663
-        @test all(match.mate[match.mate[i]] == i for i in 1:2n)
+        @test all(match.mate[match.mate[i]] == i for i = 1:2n)
     end
 end

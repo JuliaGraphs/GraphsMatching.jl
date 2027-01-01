@@ -6,16 +6,16 @@ makedocs(
     modules = [GraphsMatching],
     format = Documenter.HTML(),
     sitename = "GraphsMatching",
-	pages = Any[
-		"Getting started"         => "index.md",
-		"API"                     => "API.md",
-		"Internals"               => "internals.md",
-    ]
+    pages = Any[
+        "Getting started"=>"index.md",
+        "API"=>"API.md",
+        "Internals"=>"internals.md",
+    ],
 )
 
 deploydocs(
-    deps        = nothing,
-    make        = nothing,
-    repo        = "github.com/JuliaGraphs/GraphsMatching.jl.git",
+    deps = nothing,
+    make = nothing,
+    repo = "github.com/JuliaGraphs/GraphsMatching.jl.git",
     versions = ["stable" => "v^", "v#.#", "dev" => "master"],
 )
