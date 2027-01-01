@@ -17,5 +17,6 @@ deploydocs(
     deps = nothing,
     make = nothing,
     repo = "github.com/JuliaGraphs/GraphsMatching.jl.git",
+    push_preview = true,
     versions = ["stable" => "v^", "v#.#", "dev" => "master"],
 )
