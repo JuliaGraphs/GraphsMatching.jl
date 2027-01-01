@@ -1,9 +1,14 @@
+using Aqua
 using Graphs
 using GraphsMatching
 using Test
 using HiGHS
 using JuMP
 using LinearAlgebra: I
+
+if isempty(VERSION.prerelease)
+    using JET
+end
 
 if !Sys.iswindows() && Sys.ARCH == :x86_64
     using Pkg
@@ -12,6 +17,17 @@ if !Sys.iswindows() && Sys.ARCH == :x86_64
 end
 
 @testset "GraphsMatching" begin
+    @testset "Code quality" begin
+        Aqua.test_all(GraphsMatching)
+        if isempty(VERSION.prerelease)
+            # Basic mode also considers vector objectives for our scalar JuMP models.
+            if pkgversion(JET) < v"0.12"
+                JET.test_package(GraphsMatching; target_defined_modules = true, mode = :typo)
+            else
+                JET.test_package(GraphsMatching; target_modules = (GraphsMatching,), mode = :typo)
+            end
+        end
+    end
 
     @testset "maximum_weight_matching_reduction" begin
         # Vertex 3 must be paired with its copy in the doubled graph.
