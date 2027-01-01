@@ -52,7 +52,7 @@ function maximum_weight_matching(
 
     @constraint(
         model,
-        c1[i = 1:n],
+        c1[i=1:n],
         sum(x[Edge(minmax(i, j))] for j in neighbors(g, i)) <= 1
     )
     optimize!(model)
@@ -111,7 +111,7 @@ function maximum_weight_matching_reduction(
     edge_iter = collect(edges(h))
     l = nv(h)
     add_vertices!(h, l)
-    weights = Dict{edgetype(g), eltype(w)}()
+    weights = Dict{edgetype(g),eltype(w)}()
     for edge in edge_iter
         add_edge!(h, src(edge) + l, dst(edge) + l)
         weights[edge] = -w[src(edge), dst(edge)]
@@ -126,7 +126,7 @@ function maximum_weight_matching_reduction(
 
     match = minimum_weight_perfect_matching(h, weights)
 
-    result = [Edge(i, match.mate[i]) for i in 1:l if match.mate[i] <= l && match.mate[i] > 0]
+    result = [Edge(i, match.mate[i]) for i = 1:l if match.mate[i] <= l && match.mate[i] > 0]
 
     return result
 end

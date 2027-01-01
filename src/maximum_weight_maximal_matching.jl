@@ -14,7 +14,7 @@ function maximum_weight_maximal_matching(
     g::Graph,
     w::AbstractMatrix{T},
     algorithm::LPAlgorithm,
-    optimizer = nothing
+    optimizer = nothing,
 ) where {T<:Real}
 
     return maximum_weight_maximal_matching_lp(g, optimizer, w)
@@ -30,7 +30,7 @@ function maximum_weight_maximal_matching(
     g::Graph,
     w::AbstractMatrix{T},
     algorithm::HungarianAlgorithm,
-    optimizer = nothing
+    optimizer = nothing,
 ) where {T<:Real}
     return maximum_weight_maximal_matching_hungarian(g, w)
 end
@@ -60,12 +60,12 @@ each algorithm has specific dependencies. For instance:
 The returned object is of type `MatchingResult`.
 """
 function maximum_weight_maximal_matching(
-        g::Graph,
-        w::AbstractMatrix{T};
-        cutoff = nothing,
-        algorithm::AbstractMaximumWeightMaximalMatchingAlgorithm = HungarianAlgorithm(),
-        optimizer = nothing
-    ) where {T<:Real}
+    g::Graph,
+    w::AbstractMatrix{T};
+    cutoff = nothing,
+    algorithm::AbstractMaximumWeightMaximalMatchingAlgorithm = HungarianAlgorithm(),
+    optimizer = nothing,
+) where {T<:Real}
 
     if cutoff != nothing && ! isa(cutoff, Real)
         error("The cutoff value must be of type Real or nothing.")
@@ -81,16 +81,22 @@ end
 """
     cutoff_weights copies the weight matrix with all elements below cutoff set to 0
 """
-function cutoff_weights(w::AbstractMatrix{T}, cutoff::R) where {T<:Real, R<:Real}
+function cutoff_weights(w::AbstractMatrix{T}, cutoff::R) where {T<:Real,R<:Real}
     wnew = copy(w)
-    for j in 1:size(w,2)
-        for i in 1:size(w,1)
-            if wnew[i,j] < cutoff
-                wnew[i,j] = zero(T)
+    for j = 1:size(w, 2)
+        for i = 1:size(w, 1)
+            if wnew[i, j] < cutoff
+                wnew[i, j] = zero(T)
             end
         end
     end
     wnew
 end
 
-@deprecate maximum_weight_maximal_matching(g::Graph, optimizer, w::AbstractMatrix{T}, cutoff::R) where {T<:Real, R<:Real} maximum_weight_maximal_matching(g, w, algorithm=LPAlgorithm(), cutoff=cutoff, optimizer=optimizer)
+@deprecate maximum_weight_maximal_matching(g::Graph, optimizer, w::AbstractMatrix{T}, cutoff::R) where {T<:Real,R<:Real} maximum_weight_maximal_matching(
+    g,
+    w,
+    algorithm = LPAlgorithm(),
+    cutoff = cutoff,
+    optimizer = optimizer,
+)
